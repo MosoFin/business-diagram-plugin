@@ -135,13 +135,8 @@ close workflow).
 | Can we make payroll / cash to a date? | `dataflow` | opening must be tied; no invented next-week sales |
 | Why did revenue or cash move vs last period? | `dataflow` | authored drivers plus unexplained residual |
 
-If the sentence is still ambiguous after this table, run:
-
-```bash
-node <generator>/bin/mosofin.mjs guide "<their sentence>" --json
-```
-
-Use the recommendation's `type` and `prompt`. Finance recipes are routing
+If the sentence is still ambiguous after this table, ask the user one short
+question about what the reader must learn, then choose. Finance recipes are routing
 hints, not facts to copy and not gallery proofs of the user's books.
 
 ### D. Period, audience, amounts
@@ -160,7 +155,7 @@ the user explicitly asks and the required facts are known.
 
 Show the full brief. Wait for edits. Write `FINANCE-BRIEF.md` to the location
 chosen in Brief location. Only then follow Fast authoring path step 1: read
-one schema, one JSON example, write the candidate, validate, deliver.
+one schema, one JSON example, write the candidate, check it, write the HTML.
 
 Cap primary nodes at 12 even when the user listed many apps. Supporting detail
 goes in cards.

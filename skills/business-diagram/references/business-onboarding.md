@@ -147,13 +147,8 @@ chapters), not extra nodes.
 | How does money reach the books? | `architecture` | use `finance-onboarding.md` instead |
 | Why don't two systems agree on a number? | `dataflow` | use `finance-onboarding.md` instead |
 
-If the sentence is still ambiguous after this table, run:
-
-```bash
-node <generator>/bin/mosofin.mjs guide "<their sentence>" --json
-```
-
-### D. As-of date, audience, amounts
+If the sentence is still ambiguous after this table, ask the user one short
+question about what the reader must learn, then choose. ### D. As-of date, audience, amounts
 
 1. As-of date for this artifact. Required — a stack map goes stale.
 2. Who reads the HTML: founder, operator, department head, new hire, buyer,
@@ -166,7 +161,7 @@ node <generator>/bin/mosofin.mjs guide "<their sentence>" --json
 
 Show the full brief. Wait for edits. Write `BUSINESS-BRIEF.md` to the location
 chosen in Brief location. Only then follow Fast authoring path step 1: read one
-schema, one JSON example, write the candidate, validate, deliver.
+schema, one JSON example, write the candidate, check it, write the HTML.
 
 For a `workflow`, ask for the **trigger** that starts the process and the
 **outcome** that ends it before any step; that scope decides which lanes and

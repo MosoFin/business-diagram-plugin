@@ -1,71 +1,61 @@
 # Delivery contract
 
-## Validate and deliver
+This skill has no validator program. You do the checks yourself, in this order, and you report them truthfully. A check you did not do is not a pass.
 
-Use `validate` after every candidate edit. Use final atomic delivery only after the candidate is frozen:
+## 1. Specification checks
 
-```bash
-node <generator>/bin/mosofin.mjs deliver <type> <candidate.json> <output.html> --quality showcase --json
-```
+Do these on the JSON candidate after every edit, and again before you write HTML.
 
-Deliver reads the specification once, writes those exact bytes to a private same-directory candidate snapshot, renders that snapshot, runs the complete artifact checker, and only replaces the target after all artifact checks pass. The JSON receipt includes SHA-256 and byte counts for both `specification` and `artifact`. Renderer, checker, receipt, or commit failure exits non-zero, removes private state, preserves the previous trusted artifact, and never invokes an opener.
+- **Shape.** `schema_version` is `1`. `diagram_type` matches the schema you read. Every required field is present. No field is outside the schema (the schemas set `additionalProperties: false`). Every enum value is in its list.
+- **IDs.** Every `id` matches `^[a-zA-Z][a-zA-Z0-9_-]*$` and is unique in its collection. Authored relationship IDs are unique.
+- **References.** Every `from`, `to`, `lane`, `participant`, `wraps`, `mainPath`, and `views[].focus` value names an existing ID. `views` has at most five entries.
+- **Size.** At most 12 primary nodes. Pillars: 3–6 pillars, at most five items each, no relationships.
+- **Quality profile.** `meta.quality_profile` is spelled exactly and is `"showcase"` unless the user asked for `standard`.
+- **Truth.** The finance or business contract applies when step 0 routed there: one source of truth per fact, no invented amounts, `connected` is not a tie-out. Under `deployment-ownership`, every non-external component has an owner `tag` and one region, every database is in a security group, and every boundary-crossing connection names its mechanism in `label`.
 
-The deterministic receipt proves byte identity and automated checks. Never claim that the deterministic receipt includes visual review.
+## 2. Geometry checks
 
-## Automated visual evidence
+Do these on the coordinates you write into the SVG.
 
-After delivery, inspect the exact trusted HTML without rerendering or modifying
-it:
+1. No two nodes overlap, and every shape is inside the viewBox.
+2. No edge passes through an unrelated node.
+3. Each edge leaves and enters perpendicular to its side.
+4. No two unrelated edges share a corridor for 8px or more. Segments are at least 8px; interior segments at least 16px.
+5. Every relationship label fits its clear gap (label width ≈ 6.5px × characters + 13px, plus 8px), and no label covers a node, another label, or another route.
+6. The main path reads in one direction.
 
-```bash
-node <generator>/bin/mosofin.mjs visual-check <output.html> --json
-```
+Repair in that order. Change only the subject of a failed check, then check again.
 
-The zero-dependency command uses Chrome/Chromium through the DevTools pipe. It
-measures light-theme containment at 1440×900, 1600×1000, 1920×1080, and
-2048×1320, then captures light/dark screenshots at 1440×900 and 2048×1320. It
-writes four PNG sidecars, one relative-path HTML contact sheet, and one JSON
-receipt beside the artifact. The receipt binds the source artifact SHA-256 and
-byte count, records READ plus Still runtime state, and always reports
-`visualReview: "pending"`; automated evidence cannot claim perceptual review.
+## 3. File checks
 
-Exit 0 means every containment measurement and capture passed. Exit 1 means an
-overflow or capture failure. Exit 2 means Chrome/Chromium was unavailable and
-the receipt status is `skipped`. Failed or skipped capture runs remove stale
-image/contact-sheet sidecars rather than presenting prior evidence as current.
+Search the HTML text and confirm:
 
-## Optional opening
+- No `src=` or `href=` points to `http:` or `https:` (a link the user supplied in a card is the only exception), no `@import`, no `url(http`, no `fetch(`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`.
+- No literal colour on an SVG element; colours come from `var(--…)`.
+- `<title>` and the SVG `<title>`/`<desc>` are present.
 
-Add `--open` only when the user wants an immediate local preview. It runs after that atomic commit, uses one argument-array OS opener with a five-second bound, and records `open.status`. Keep it off for CI, unattended agents, and non-interactive environments. Failure or unsupported opening does not invalidate delivery; its status proves only whether the local opener invocation succeeded.
+## 4. Visual review
 
-## Perceptual delivery gate
+If the environment already has a browser or screenshot tool, open the file and check both themes, the default view, line crossings, label masks, node and card fit, and that the page fits at 1440×900, 1600×1000, and 1920×1080 without scrolling (`scrollWidth <= innerWidth`, `scrollHeight <= innerHeight`). Do not install a browser or package to do this.
 
-Automated validation cannot prove visual polish. After deterministic delivery, inspect the actual HTML in a capable browser or render a screenshot with an image reader. Check both themes when changed, the default READ view, line crossings/corridors, label masks, node/card fit, focus/search/passport closure, and export cleanliness.
+Report exactly one status:
 
-For the default standalone desktop viewer, measure 1440×900, 1600×1000, and 1920×1080. When the artifact is intended for a large desktop display, also measure 2048×1320. A first-screen pass requires `document.documentElement.scrollWidth <= window.innerWidth` and `scrollHeight <= window.innerHeight` at every checked size. At the largest checked viewport, inspect the rendered composition for a conspicuous empty lower band: the main panel and necessary conclusion cards should use the available height as a balanced whole, not collapse into a shallow strip. If a desktop viewport overflows, repair the authored composition by removing only genuinely redundant content or compacting spacing before shrinking nodes, labels, or the main panel. Do not hide overflow, clip content, introduce an internal diagram scroller, or reduce node/label typography to make the measurement pass. Narrow/mobile containment may retain vertical page scrolling.
+- `visual_review: passed` — only after you looked at the rendered page.
+- `visual_review: skipped (no viewer available)` — when you could not look.
+- `visual_review: failed` — with the visible defect.
 
-Report exactly one truthful status:
-
-- `visual_review: passed` — only after inspecting the rendered artifact.
-- `visual_review: skipped (image reader unavailable)` — when no capable visual surface exists.
-- `visual_review: failed` — with the concrete visible defect.
-
-Use `correction_rounds: 0`, `correction_rounds: 1`, or `correction_rounds: 2`; never exceed a maximum of two focused correction rounds. Never report `visual_review: passed` without inspecting the artifact.
-
-If visual review changes the candidate, validation and delivery must run again because the prior frozen specification receipt is no longer current.
+Use at most two focused correction rounds. If a visual fix changes the specification, do section 1 again.
 
 ## Handoff receipt
 
 Return:
 
 ```text
-diagram_type: architecture|workflow|sequence|dataflow|lifecycle
+diagram_type: architecture|workflow|sequence|dataflow|lifecycle|pillars
 output: /absolute/path/to/file.html
-specification_sha256: <receipt value>
-artifact_sha256: <receipt value>
-validation: 9/9 showcase, 0 errors, 0 warnings
-visual_review: passed|skipped (image reader unavailable)|failed
+specification_checks: passed|failed (list)
+geometry_checks: passed|failed (list)
+file_checks: passed|failed (list)
+visual_review: passed|skipped (no viewer available)|failed
 correction_rounds: 0|1|2
 ```
-
-Opening, Share Cards, and other viewer exports are not validation claims.

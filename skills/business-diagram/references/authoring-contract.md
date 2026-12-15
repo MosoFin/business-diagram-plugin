@@ -51,10 +51,8 @@ request, then prompt order or conversation dominance.
 
 For a requested language other than English, do not write an unsupported
 locale. Keep every reader-facing authored string in the requested language,
-omit `meta.locale` so the renderer safely uses English, and explicitly tell the
-user that fixed Viewer UI and `<html lang>` remain English and the artifact is
-not fully localized. The fallback applies only to renderer-owned surfaces; it
-never permits authored copy to fall back to English.
+omit `meta.locale`, and write the viewer buttons and `<html lang>` in that
+language too. Authored copy never falls back to English.
 
 Keep exact product names, code identifiers, commands, protocols, API paths, and
 environment names intact. Those terms may remain English inside localized copy,
@@ -116,7 +114,7 @@ adjust the route or spacing, then shorten the wording while preserving meaning.
 Only delete a label when both endpoints fully imply the relationship and it
 contains no protocol, action, direction, synchronous/asynchronous behavior, or
 cross-boundary mechanism. Explain why a deleted label is redundant. Never
-delete a meaningful label merely to pass `showcase`. Apply a diagnosed
+delete a meaningful label merely to pass a check. Apply a diagnosed
 `labelAt`, `labelDx`/`labelDy`, or `labelSegment` before guessing several
 geometry controls at once.
 
@@ -128,7 +126,7 @@ geometry controls at once.
 4. Fix crossings, ambiguous corridors, border runs, and route rhythm.
 5. Fix label-to-node, label-to-label, then label-to-route clearance.
 
-Run `validate` after every edit. Consume `diagnostics[]` by stable `code`, exact `subject`, measured `evidence`, and `supportedFixes`. If the diagnostic gives `labelAt`, use that point instead of estimating another offset.
+Run the checks in `references/delivery-contract.md` after every edit. Name each failure by its subject (the node, edge, or label ID) and the measured evidence, and fix only that subject.
 
 ## Mode placement
 
@@ -160,8 +158,8 @@ Three to six pillars, one per domain, each owning exactly one system of record. 
 
 ## Repository evidence
 
-When the diagram must reflect real code, inspect repository entrypoints, runtime boundaries, storage, transports, and deployment configuration before authoring. Record only evidence you actually verified. Use `--repo-root <path>` when the chosen renderer supports evidence receipts. Never infer runtime causality from file proximity or naming alone.
+When the diagram must reflect real code, inspect repository entrypoints, runtime boundaries, storage, transports, and deployment configuration before authoring. Read only files in the user's own local checkout. Record only evidence you actually verified, as `sources` with repo-relative paths and line ranges. Never infer runtime causality from file proximity or naming alone.
 
-## Hand-placed fallback
+## Rendering
 
-Use only when no renderer can run. Start from `assets/template.html`, keep semantic CSS classes, preserve the inline SVG/accessibility structure, and run the delivery visual checklist. Never introduce inline literal colors that break dark/light parity.
+Write the HTML yourself by following `references/html-rendering.md`. Keep its semantic classes and the inline SVG accessibility structure. Never introduce literal colours that break dark/light parity.

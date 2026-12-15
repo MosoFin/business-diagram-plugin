@@ -1,7 +1,8 @@
 # Mosofin JSON IR Schemas
 
-Each typed renderer consumes a JSON intermediate representation (IR) validated
-against one of the schemas in this folder before any layout work happens.
+Each diagram starts as a JSON intermediate representation (IR) that follows
+one of the schemas in this folder. Claude checks the IR against its schema
+before any layout work (see `references/delivery-contract.md`).
 
 ## Files
 
@@ -31,9 +32,8 @@ rewritten.
 `node_style` selects how a semantic node is drawn: `box` (the default rectangle) or
 `logo`, which draws each node’s brand mark large with the label beneath it. A node with no
 brand mark keeps a quiet outlined box in its semantic colour — a logo is never invented.
-Both layers are authored into every artifact and switched by one CSS rule, so a reader can
-flip a delivered file with the viewer’s Box/Logo control (or `?nodeStyle=logo`) without
-re-rendering. Geometry, ids and routes are identical in both styles.
+This skill draws no logo images: in `logo` style a node is a box with a
+product-name chip. Geometry, ids and routes are identical in both styles.
 
 `visual_preset` accepts `classic` (the stable default), `signal-flow` (luminous
 motion-forward presentation), `blueprint` (high-contrast engineering review),
@@ -106,11 +106,9 @@ reordering. ID-less documents remain valid and their relationship pins stay
 local to the current page.
 
 Every semantic node collection (`components`, `nodes`, `participants`, and
-`states`) also accepts one optional `brand`: a canonical string returned by
-`mosofin brands --json`, or a website link whose domain belongs to a built-in
-brand. Both resolve to the bundled vector catalogue; nothing is fetched. An
-unknown brand fails with a brand diagnostic. Omitted `brand` preserves the prior
-output.
+`states`) also accepts one optional `brand`: a short lowercase product ID such
+as `stripe`. It is drawn as a text chip. It is never a URL, and nothing is
+fetched.
 
 ## schema_version policy
 
@@ -132,7 +130,7 @@ The five diagram schemas reference `common.schema.json#/$defs/...`:
 - `componentType` — `frontend`, `backend`, `database`, `cloud`, `security`,
   `messagebus`, `external`
 - `locale` — the bounded renderer locale, `en` only
-- `brandMark` — one optional built-in brand ID or explicit HTTP(S) site URL
+- `brandMark` — one optional short lowercase product ID (never a URL)
 - `variant` — `default`, `emphasis`, `security`, `dashed` (sequence messages
   extend this list locally with `return`)
 - `legendMode` and `legendEntry` — the shared strict mode and label/visibility
@@ -145,21 +143,17 @@ stays in `lifecycle.schema.json`.
 
 ## Runtime validation
 
-The CLI validates each document against the matching schema before the
-renderer's own layout checks.
-The shared loader then checks cross-collection facts that JSON Schema cannot
+Claude checks each document against the matching schema before the layout
+checks. It then checks cross-collection facts that JSON Schema cannot
 express cleanly here: duplicate view IDs, duplicate focus IDs, focus IDs that do
 not exist in the diagram's semantic collection, and duplicate authored
 relationship IDs within the mode's relationship collection.
 
-Architecture additionally supports opt-in, revision-pinned repository evidence.
-`meta.repository` names a public GitHub URL and full commit SHA; a component may
-carry one to three `sources` with repo-relative POSIX paths, optional line
-ranges, and optional labels. Shape is schema-checked, then the renderer requires
-`--repo-root`: the local Git origin must match, and Git must prove the commit,
-blobs, and requested lines. Verified evidence is embedded outside the canonical
-SVG for the Semantic Passport and Node Finder; ordinary documents and visual
-exports carry no repository evidence.
+Architecture additionally supports opt-in repository evidence. `meta.repository`
+names a public GitHub URL and full commit SHA; a component may carry one to
+three `sources` with repo-relative POSIX paths, optional line ranges, and
+optional labels. Claude reads these only from the user's own local checkout and
+records only what it verified.
 
 ## Visual quality and engineering truth
 
@@ -184,14 +178,13 @@ unknown, leave the profile unset or obtain the fact instead of inventing it.
 
 ## Error format
 
-Schema violations exit non-zero. Each ajv error is reported on its own line as
-the instance path — annotated with the nearest enclosing element's `id` or
-`label` — followed by the message and parameters:
+Report each schema failure as the instance path, annotated with the nearest
+element's `id` or `label`, followed by the rule it breaks:
 
 ```text
-workflow schema validation failed:
+workflow schema check failed:
   /nodes/3 (id/label: "router") must NOT have additional properties {"additionalProperty":"colour"}
 ```
 
-Schemas catch shape errors (types, enums, ranges, unknown fields); geometry
-problems such as overlaps and label collisions are the renderers' job.
+Schemas catch shape errors (types, enums, ranges, unknown fields); overlaps and
+label collisions are geometry checks.
