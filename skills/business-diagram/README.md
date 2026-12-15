@@ -10,4 +10,4 @@ Docs: https://diagram.mosofin.com
 - **Runs:** nothing. Claude writes the JSON specification and the HTML file itself, and checks them by following `references/delivery-contract.md`.
 - **Reads:** the files in this folder, and the brief or files the user points Claude to. It asks for no credentials, tokens, or accounts.
 - **Sends:** nothing.
-- **Generated HTML:** one self-contained file with inline SVG, CSS, and a short script. It loads nothing from the network: no remote scripts, fonts, images, or analytics. Products are named in text; no logo is drawn or fetched.
+- **Generated HTML:** one self-contained file with inline SVG and CSS, and no script. It loads nothing from the network: no remote stylesheets, fonts, images, libraries, or analytics. Products are named in text; no logo is drawn or fetched.

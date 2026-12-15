@@ -1,11 +1,11 @@
 # HTML rendering
 
-Read this after the JSON candidate passes the specification checks. It tells you how to write the diagram HTML yourself. Nothing in this file is a program to download or run.
+Read this after the JSON candidate passes the specification checks. It tells you how to write the diagram HTML yourself. Nothing in this file is a program to download or run, and the HTML you write has no script.
 
 ## Rules that never change
 
-- Write one self-contained `.html` file: inline `<style>`, one inline `<svg>`, and at most one short inline `<script>`.
-- Load nothing from the network. Do not use `<script src>`, `<link rel="stylesheet">`, web fonts, remote `<img>`, `@import`, `url(http…)`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`, analytics, or a library from a CDN. A link (`<a href>`) that the reader clicks is allowed only when the user supplied it.
+- Write one self-contained `.html` file: one inline `<style>` and one inline `<svg>`. Do not write a `<script>` element or an event-handler attribute. All controls use HTML inputs and CSS.
+- Load nothing from the network: no external stylesheet, font, image, or library, and no remote address in any `src`, `href`, or CSS `url()`. A link that the reader clicks is allowed only when the user supplied it.
 - Use system fonts only (see the skeleton).
 - Draw every shape from the JSON specification. Do not add nodes, edges, amounts, or facts that are not in it.
 - Use colour tokens through `var(--…)`. Do not write a literal colour on an element, so that light and dark stay equal.
@@ -15,7 +15,7 @@ Read this after the JSON candidate passes the specification checks. It tells you
 
 ```html
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-preset="classic">
+<html lang="en" data-preset="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,13 +27,15 @@ Read this after the JSON candidate passes the specification checks. It tells you
   <header class="header">
     <h1>{meta.title}</h1>
     <!-- <p class="subtitle"> only when meta.subtitle is set -->
-    <nav class="toolbar" aria-label="Diagram controls">
-      <button type="button" data-action="theme">Light / Dark</button>
-      <!-- one button per meta.views entry, plus "All" -->
-      <!-- "Motion" button only when meta.animation is "trace" -->
-      <button type="button" data-action="svg">Download SVG</button>
-      <button type="button" data-action="png">Download PNG</button>
-    </nav>
+    <div class="toolbar" role="group" aria-label="Diagram controls">
+      <input type="checkbox" id="theme-light"><label for="theme-light">Light</label>
+      <!-- only when meta.animation is "trace": -->
+      <input type="checkbox" id="motion-off"><label for="motion-off">Still</label>
+      <!-- only when meta.views is set: one radio per view, plus "All" -->
+      <input type="radio" name="view" id="view-all" checked><label for="view-all">All</label>
+      <input type="radio" name="view" id="view-{id}"><label for="view-{id}">{label}</label>
+    </div>
+    <!-- one <p class="view-note" data-view="{id}"> per view that has a note -->
   </header>
   <section class="diagram-container">
     <svg id="diagram" viewBox="0 0 W H" role="img" aria-labelledby="d-title d-desc">
@@ -49,12 +51,11 @@ Read this after the JSON candidate passes the specification checks. It tells you
   </section>
   <section class="cards"><!-- one card per cards[] entry --></section>
 </main>
-<script>/* the inline script from this file */</script>
 </body>
 </html>
 ```
 
-Set `data-preset` to `meta.visual_preset`, or `classic` when it is omitted. Start in the theme that `prefers-color-scheme` gives; the script below does this.
+Set `data-preset` to `meta.visual_preset`, or `classic` when it is omitted. The page opens dark; the Light checkbox switches the tokens.
 
 Font stack for all text: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`. For IDs, tags, and protocols use `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace`. The `editorial` preset uses `Georgia, "Times New Roman", serif` for the title and card titles.
 
@@ -75,7 +76,7 @@ Put these in the `<style>` block. Each component type has a fill and a stroke.
   --messagebus-fill:rgba(251,146,60,.3); --messagebus-stroke:#fb923c;
   --external-fill:rgba(30,41,59,.5);   --external-stroke:#94a3b8;
 }
-[data-theme="light"] {
+:root:has(#theme-light:checked) {
   --bg:#f8fafc; --grid:#e2e8f0; --text:#0f172a; --text-muted:#64748b; --text-dim:#94a3b8;
   --panel:#ffffff; --panel-border:#e2e8f0; --lane-fill:rgba(248,250,252,.65); --lane-stroke:#cbd5e1;
   --arrow:#94a3b8; --arrow-emphasis:#059669; --mask:#ffffff;
@@ -182,72 +183,25 @@ Under the SVG, draw one card per `cards[]` entry in a responsive grid (`grid-tem
 
 ## Motion
 
-When `meta.animation` is `"trace"`, give the main-path edges the class `trace` and animate `stroke-dashoffset` with CSS so a dash runs along them, for a finite number of loops (for example 3). The still frame must show the complete diagram. Turn motion off under `@media (prefers-reduced-motion: reduce)` and in print. The Motion button toggles a `data-motion="off"` attribute on `<html>`.
+When `meta.animation` is `"trace"`, give the main-path edges the class `trace` and animate `stroke-dashoffset` with a CSS `@keyframes` rule so a dash runs along them, for a finite number of loops (for example 3). The still frame must show the complete diagram. Turn motion off with `:root:has(#motion-off:checked) .trace { animation: none; }`, under `@media (prefers-reduced-motion: reduce)`, and in print.
+
+## Guided views
+
+For each view, add the class `in-{id}` to every node in its `focus` list, and to every edge whose two ends are both in that list. Then write one CSS rule per view:
+
+```css
+:root:has(#view-{id}:checked) .node:not(.in-{id}),
+:root:has(#view-{id}:checked) .edge:not(.in-{id}) { opacity: .2; }
+.view-note { display: none; }
+:root:has(#view-{id}:checked) .view-note[data-view="{id}"] { display: block; }
+```
+
+Views come only from `meta.views`. Do not infer a route or an edge from them.
+
+## Controls
+
+Hide each checkbox and radio visually but keep it focusable, with `position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap`. A hidden input must not cover any label. Style each `<label>` as a button. Show the checked state on the label with `input:checked + label`, and a focus ring with `input:focus-visible + label`.
 
 ## Desktop fit
 
 The page must fit a desktop screen without scrolling: at 1440×900, 1600×1000, and 1920×1080 `document.documentElement.scrollWidth <= innerWidth` and `scrollHeight <= innerHeight`. Make the SVG `width:100%; height:auto; max-height: calc(100vh - {header and cards height})`. Fix overflow by removing redundant content or compacting spacing, not by hiding overflow, clipping, adding an inner scroller, or shrinking text. Narrow screens may scroll.
-
-## Inline script
-
-Use this script, or a shorter one. It works offline and makes no network request. Remove the parts the diagram does not use.
-
-```html
-<script>
-(() => {
-  const root = document.documentElement;
-  const svg = document.getElementById('diagram');
-  root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-
-  const views = /* meta.views as a JSON literal, or [] */ [];
-  function showView(id) {
-    const view = views.find(v => v.id === id);
-    const focus = view ? new Set(view.focus) : null;
-    svg.querySelectorAll('[data-id]').forEach(n =>
-      n.style.opacity = !focus || focus.has(n.dataset.id) ? '' : '0.2');
-    svg.querySelectorAll('.edge').forEach(e =>
-      e.style.opacity = !focus || (focus.has(e.dataset.from) && focus.has(e.dataset.to)) ? '' : '0.15');
-  }
-
-  function exportSvg() {
-    const clone = svg.cloneNode(true);
-    const css = getComputedStyle(root);
-    const names = [...document.styleSheets[0].cssRules]
-      .flatMap(r => r.style ? [...r.style] : []).filter(n => n.startsWith('--'));
-    const vars = [...new Set(names)].map(n => `${n}:${css.getPropertyValue(n)}`).join(';');
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('style', vars + ';background:' + css.getPropertyValue('--bg'));
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [...document.styleSheets[0].cssRules].map(r => r.cssText).join('\n');
-    clone.prepend(style);
-    return new XMLSerializer().serializeToString(clone);
-  }
-  function save(blob, name) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-
-  document.querySelector('.toolbar').addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const act = b.dataset.action;
-    if (act === 'theme') root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    if (act === 'motion') root.dataset.motion = root.dataset.motion === 'off' ? '' : 'off';
-    if (act === 'view') showView(b.dataset.view);
-    if (act === 'svg') save(new Blob([exportSvg()], { type: 'image/svg+xml' }), 'diagram.svg');
-    if (act === 'png') {
-      const img = new Image(), vb = svg.viewBox.baseVal, scale = 2;
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = vb.width * scale; c.height = vb.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(blob => save(blob, 'diagram.png'));
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(exportSvg());
-    }
-  });
-})();
-</script>
-```
-
-View buttons use `data-action="view"` and `data-view="{view id}"`; the "All" button uses `data-view=""`. Show `view.note` in a small status line when a view is active.

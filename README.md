@@ -4,7 +4,7 @@ This repository is the Claude directory submission. It contains a plugin that te
 
 Published diagrams and docs: https://diagram.mosofin.com
 
-Claude writes each diagram as one self-contained HTML file by following the skill's instructions. The plugin downloads nothing, installs nothing, runs no program, and sends nothing. `skills/business-diagram/README.md` gives the details.
+Claude writes each diagram as one self-contained HTML file with no script, by following the skill's instructions. The plugin downloads nothing, installs nothing, runs no program, and sends nothing. `skills/business-diagram/README.md` gives the details.
 
 ## Directory submission
 

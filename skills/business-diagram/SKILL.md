@@ -1,9 +1,9 @@
 ---
 name: business-diagram
-description: Turn how a business actually runs into a validated, explorable diagram — the whole operating stack (supply chain, CRM, commerce, inventory, fulfilment, payments, spend, payroll, bank, books, data), which system owns each part, and where work changes hands. Creates architecture, workflow, sequence, data-flow, lifecycle, and pillar (operating-model-on-a-page) diagrams as standalone HTML with inline SVG, dark/light themes, optional trace motion, and SVG/PNG download; also converts pasted Mermaid. Use when the user asks to map, outline, or understand their business or its software stack; for finance questions (ledger, close, revenue walk, payout rec, AR, cash, QuickBooks, Stripe, Shopify); or for software systems (infrastructure, cloud topology, API call chains, data pipelines, ETL, state machines). Claude writes the HTML itself from this skill; nothing is downloaded, installed, or run.
+description: Turn how a business actually runs into a validated, explorable diagram — the whole operating stack (supply chain, CRM, commerce, inventory, fulfilment, payments, spend, payroll, bank, books, data), which system owns each part, and where work changes hands. Creates architecture, workflow, sequence, data-flow, lifecycle, and pillar (operating-model-on-a-page) diagrams as standalone HTML with inline SVG, dark/light themes, guided views, and optional trace motion; also converts pasted Mermaid. Use when the user asks to map, outline, or understand their business or its software stack; for finance questions (ledger, close, revenue walk, payout rec, AR, cash, QuickBooks, Stripe, Shopify); or for software systems (infrastructure, cloud topology, API call chains, data pipelines, ETL, state machines). Claude writes the HTML itself from this skill; nothing is downloaded, installed, or run.
 license: MIT
 metadata:
-  version: "1.2"
+  version: "1.2.1"
   author: MosoFin
   homepage: https://diagram.mosofin.com
   upstream: https://github.com/MosoFin/mosofin-diagram
@@ -18,8 +18,8 @@ This skill holds the authoring instructions, schemas, references, and examples. 
 
 Hard rules for this skill:
 
-- Do not download, clone, install, or run any package or program to make a diagram. Do not run `npx`, `npm`, `pip`, `git clone`, `curl`, or a similar command for this skill.
-- The HTML must be self-contained. It must not load anything from the network: no `<script src>`, no `<link>` to fonts or CSS, no remote `<img>`, no `fetch`, no web fonts, no analytics. Use system fonts and inline SVG only.
+- Do not download, install, or run any package, program, or script to make a diagram. Use only your own file-writing tools.
+- The HTML must be self-contained. It has no script, and it loads nothing from the network: no external stylesheet, font, image, library, or analytics. Use system fonts, inline CSS, and inline SVG only.
 - Do not send the specification, the diagram, or the user's data to any service.
 
 ## Fast authoring path
@@ -82,17 +82,15 @@ Read `references/authoring-contract.md` only when you need field enums, spacing 
 
 ## Delivery
 
-Write one `.html` file. Follow `references/html-rendering.md` for the page skeleton, the colour tokens for each preset and theme, the shape of each diagram type, routing, labels, cards, and the small inline script. Then follow `references/delivery-contract.md` for the checks and the handoff receipt.
+Write one `.html` file. Follow `references/html-rendering.md` for the page skeleton, the colour tokens for each preset and theme, the shape of each diagram type, routing, labels, cards, and the CSS-only controls. Then follow `references/delivery-contract.md` for the checks and the handoff receipt.
 
-To see the result, use a browser or screenshot tool only if the environment already has one. Do not install a browser or a package to do this. If you cannot see the page, report `visual_review: skipped`.
-
-Open the file for the user only when they ask, with the operating system's own opener.
+To see the result, use a browser or screenshot tool only if the environment already has one. Do not install a browser or a package to do this. If you cannot see the page, report `visual_review: skipped`. Give the user the file path; do not open the file for them.
 
 ## Optional viewer capabilities
 
-The HTML you write includes a light/dark switch, guided views from `meta.views`, and SVG and PNG downloads. Set `meta.animation` to `"trace"` when the matched scenario row says trace; otherwise omit it. `meta.views` is optional and should contain at most five curated chapters.
+The HTML you write includes a light/dark switch and guided views from `meta.views`, made with HTML inputs and CSS only. Set `meta.animation` to `"trace"` when the matched scenario row says trace; otherwise omit it. `meta.views` is optional and should contain at most five curated chapters.
 
-Read `references/viewer-runtime.md` only when the user asks about motion, guided views, export, or another reader feature.
+Read `references/viewer-runtime.md` only when the user asks about motion, guided views, saving a picture, or another reader feature.
 
 ## Output
 

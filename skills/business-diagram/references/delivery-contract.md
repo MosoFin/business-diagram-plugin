@@ -30,7 +30,8 @@ Repair in that order. Change only the subject of a failed check, then check agai
 
 Search the HTML text and confirm:
 
-- No `src=` or `href=` points to `http:` or `https:` (a link the user supplied in a card is the only exception), no `@import`, no `url(http`, no `fetch(`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`.
+- No `<script>` element and no event-handler attribute.
+- No `src`, `href`, or CSS `url()` points to a remote address (a link the user supplied in a card is the only exception), and no external stylesheet or font is loaded.
 - No literal colour on an SVG element; colours come from `var(--…)`.
 - `<title>` and the SVG `<title>`/`<desc>` are present.
 
