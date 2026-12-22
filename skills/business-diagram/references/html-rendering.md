@@ -222,9 +222,10 @@ Use this script, or a shorter one. It works offline and makes no network request
     clone.prepend(style);
     return new XMLSerializer().serializeToString(clone);
   }
-  function save(blob, name) {
+  function save(blob, type) {
+    const name = document.title.replace(/[\s\\/:*?"<>|]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'diagram';
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `${name}.${type}`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
@@ -234,14 +235,14 @@ Use this script, or a shorter one. It works offline and makes no network request
     if (act === 'theme') root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     if (act === 'motion') root.dataset.motion = root.dataset.motion === 'off' ? '' : 'off';
     if (act === 'view') showView(b.dataset.view);
-    if (act === 'svg') save(new Blob([exportSvg()], { type: 'image/svg+xml' }), 'diagram.svg');
+    if (act === 'svg') save(new Blob([exportSvg()], { type: 'image/svg+xml' }), act);
     if (act === 'png') {
       const img = new Image(), vb = svg.viewBox.baseVal, scale = 2;
       img.onload = () => {
         const c = document.createElement('canvas');
         c.width = vb.width * scale; c.height = vb.height * scale;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(blob => save(blob, 'diagram.png'));
+        c.toBlob(blob => save(blob, act));
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(exportSvg());
     }
