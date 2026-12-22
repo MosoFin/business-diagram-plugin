@@ -12,7 +12,7 @@ from `references/html-rendering.md` has these features, and nothing else:
   path. A Motion button turns it off. Reduced-motion settings and print show
   the still frame, which is always complete.
 - **Download SVG / PNG.** Both are made in the browser from the page itself,
-  with the current theme. Nothing is uploaded.
+  with the current theme, and named after the page title. Nothing is uploaded.
 
 Do not add a hosted service, a storage surface, a remote library, telemetry, or
 any feature that needs the network. If the user asks for a feature that is not
