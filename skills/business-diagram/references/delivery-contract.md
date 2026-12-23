@@ -36,7 +36,7 @@ Search the HTML text and confirm:
 
 ## 4. Visual review
 
-If the environment already has a browser or screenshot tool, open the file and check both themes, the default view, line crossings, label masks, node and card fit, and that the page fits at 1440×900, 1600×1000, and 1920×1080 without scrolling (`scrollWidth <= innerWidth`, `scrollHeight <= innerHeight`). Never add a browser or other software for this.
+If the environment already has a browser or screenshot tool, open the file and check both themes, the default view, line crossings, label masks, node and card fit, and that the page fits at 1440×900, 1600×1000, and 1920×1080 without scrolling (`scrollWidth <= innerWidth`, `scrollHeight <= innerHeight`). If the tool can click, use each toolbar button once and check that both saved files open. Never add a browser or other software for this.
 
 Report exactly one status:
 
