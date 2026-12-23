@@ -21,7 +21,7 @@ Write a standard HTML5 page with the parts below. Keep the element names, classe
 - Inside `main`, in this order:
   1. A `header` with class `header`. It holds an `h1` with `meta.title`, a `p` with class `subtitle` only when `meta.subtitle` is set, and the toolbar.
   2. A `section` with class `diagram-container`. It holds the diagram.
-  3. A `section` with class `cards`. It holds one card for each entry in `cards`.
+  3. A `section` with class `cards`. It holds one card for each entry in `cards`. Leave it out when there are none.
 
 ### Toolbar
 
@@ -58,7 +58,14 @@ The diagram is one `svg` with the ID `diagram`, a `viewBox` that starts at 0 0, 
 - IDs, tags, and protocols: `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace`.
 - The title and card titles in the `editorial` preset: `Georgia, "Times New Roman", serif`.
 
-Set the font on the `svg` element as well as on the page. A saved copy of the diagram has no page around it.
+Set the font on the `svg` element as well as on the page.
+
+## Styles that also work in a saved file
+
+The Save buttons copy the `svg` and the style sheet, but nothing around the `svg`. So every rule that draws a part of the diagram, its font included, must work without the page:
+
+- Start its selector at the ID `diagram`, or at a class inside the diagram. Never name the page, the `main` element, or the container in it.
+- When a rule depends on the theme, the preset, or motion, select on that attribute alone, without the `html` element.
 
 ## Colour tokens
 
@@ -96,8 +103,6 @@ Each component type has two tokens: its name followed by `-fill`, and its name f
 Lifecycle state types map to these tokens: `start` and `active` → backend, `waiting` → cloud, `decision` → frontend, `success` → backend, `failure` → security, `neutral` and `external` → external.
 
 Card `dot` colours map to: cyan → frontend stroke, emerald → backend stroke, violet → database stroke, amber → cloud stroke, rose → security stroke, orange → messagebus stroke, slate → external stroke.
-
-When a style rule depends on the theme, the preset, or motion, select on the attribute alone and do not name the `html` element. The rule then also works in a saved copy.
 
 ### Presets
 
@@ -171,8 +176,8 @@ In this section, a token name stands for the colour of that token.
 
 ### Pillars
 
-- Roof: a wide trapezoid across the top with the roof `label` (and `sublabel`) centred.
-- Pillars: 3–6 equal columns under the roof. Each has a capital with the label and sublabel (the system of record), a shaft with the `items` as a list, and a plinth with the `tag`.
+- Roof: a wide trapezoid across the top, narrower at its top edge. Write the roof `label` (and `sublabel`) centred inside it.
+- Pillars: 3–6 equal columns under the roof. Each has a capital with the label and sublabel (the system of record), a shaft with the `items` as a list, and a plinth with the `tag`. Leave the plinth out when there is no `tag`.
 - Foundation: one bar per foundation entry across the full width, under the pillars.
 - Draw no relationships.
 
@@ -182,7 +187,7 @@ A node with `brand` gets a small text chip with the product name under its subla
 
 ## Legend
 
-Unless `meta.legend.mode` is `hidden`, draw a legend row at the bottom of the diagram. `auto` (the default) lists only the types and line styles that are present. `all` lists every key in the type's legend table in `schemas/schema-guide.md`. A line style without a key in that table gets a short label of your own, such as "Main path". When `meta.legend.entries` has a key, use its `label`, and leave the key out when its `visible` is false.
+Unless `meta.legend.mode` is `hidden`, draw a legend row at the bottom of the diagram. `auto` (the default) lists only the types and line styles that are present. `all` lists every key in the type's legend table in `schemas/schema-guide.md`. A line style without a key in that table gets a short label of your own, such as "Main path". When `meta.legend.entries` has a key, use its `label`, and leave the key out when its `visible` is false. Without a `label`, name a type by what it stands for in this diagram, such as "Payments", not by its key, such as "backend".
 
 ## Cards
 
@@ -220,9 +225,10 @@ A saved file must look the same as the diagram on the page, although it has no p
 1. Copy the whole `svg` element.
 2. Give the copy a fixed size: the width and height of its `viewBox`, as attributes and as inline styles, with a minimum height of 0 and no maximum height. Without this, the page's own layout rules shrink the saved picture.
 3. Set `data-theme` and `data-preset` on the copy to the values that the `html` element has now. For PNG, also set `data-motion` to `off`, so that the picture has complete lines. For SVG, do that only when motion is off on the page.
-4. Read the current value of every colour token from the `html` element and set each one as an inline style on the copy. Set the copy's background to `page`.
-5. Add a `style` element as the first child of the copy, made in the SVG namespace, with every rule of the page's style sheet.
-6. Turn the copy into text with the browser's XML serializer. It adds the namespace itself, so do not add one.
+4. Read the current value of every colour token from the `html` element and set each one as an inline style on the copy.
+5. Set the copy's background to the `page` colour, also as an inline style.
+6. Add a `style` element as the first child of the copy, made in the SVG namespace, with every rule of the page's style sheet.
+7. Turn the copy into text with the browser's XML serializer. It adds the namespace itself, so do not add one.
 
 For SVG, save that text. For PNG, load the text into an image as a URL-encoded data address, not as a blob address. When the image has loaded, draw it on a canvas at twice the size of the `viewBox`, and save the canvas.
 

@@ -33,6 +33,7 @@ Search the HTML text and confirm:
 - No `src=` or `href=` points to `http:` or `https:` (a link the user supplied in a card is the only exception), no `@import`, no `url(http`, no `fetch(`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`.
 - No literal colour on an SVG element; colours come from `var(--…)`.
 - `<title>` and the SVG `<title>`/`<desc>` are present.
+- Every label in the JSON is written in the diagram: nodes, relationships, boundaries, lanes, stages, phases, segments, and the pillars' roof and foundation.
 
 ## 4. Visual review
 
