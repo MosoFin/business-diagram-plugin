@@ -1,6 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/MosoFin/mosofin-diagram/schemas/pillars.schema.json",
   "title": "Mosofin Pillars Diagram",
   "type": "object",
   "additionalProperties": false,

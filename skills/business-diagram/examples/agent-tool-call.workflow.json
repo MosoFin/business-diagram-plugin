@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "workflow",
   "meta": {
-    "title": "Agent Tool Call Workflow",
+    "title": "AI Tool Call Workflow",
     "animation": "trace",
     "visual_preset": "signal-flow",
     "quality_profile": "showcase",

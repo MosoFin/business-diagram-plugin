@@ -4,9 +4,11 @@ This plugin teaches Claude to produce a validated business or software diagram. 
 
 Published diagrams and docs: https://diagram.mosofin.com
 
-Claude writes each diagram as one self-contained HTML file by following the skill's instructions. The plugin downloads nothing, installs nothing, runs no program, and sends nothing. `skills/business-diagram/README.md` gives the details.
+Source project: https://github.com/MosoFin/mosofin-diagram
+
+Claude writes each diagram as one self-contained HTML file by following the skill's instructions. The plugin contains no programs, needs no network access, and sends nothing. The skill's folder gives the details.
 
 ## What is here
 
-- `.claude-plugin/plugin.json` is the plugin manifest. The skill is found in the default `skills/` folder.
-- `skills/business-diagram/` is the skill: `SKILL.md`, `schemas/`, `references/`, and small JSON examples. It holds no program.
+- `.claude-plugin/` holds the plugin manifest.
+- `skills/business-diagram/` is the skill: its instructions, `schemas/`, `references/`, and small JSON examples.

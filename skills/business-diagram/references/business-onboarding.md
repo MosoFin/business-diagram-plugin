@@ -107,7 +107,7 @@ ask a blank "what software do you use?"
 | Support / service | Zendesk, Intercom, help desk | tickets, returns, RMA |
 | Payments | Stripe, PayPal, Square, processor | charges, fees, payouts, disputes |
 | Bank / treasury | named accounts, Plaid, Mercury | settled cash |
-| Spend / AP | Bill.com, Ramp, Brex, cards | vendor bills, approvals |
+| Spend / AP | BILL, Ramp, Brex, cards | vendor bills, approvals |
 | Payroll / HR | Gusto, Rippling, Deel, ADP | wages, taxes, headcount |
 | Books / ERP finance | QuickBooks, Xero, NetSuite | revenue, AP, P&L, tax payable |
 | Data / BI | warehouse, Looker, Metabase | reporting, metrics |

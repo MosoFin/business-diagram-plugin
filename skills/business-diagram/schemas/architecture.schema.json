@@ -1,6 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/MosoFin/mosofin-diagram/schemas/architecture.schema.json",
   "title": "Mosofin Architecture Diagram",
   "type": "object",
   "additionalProperties": false,
@@ -78,7 +76,8 @@
           "properties": {
             "url": {
               "type": "string",
-              "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\\.git)?/?$"
+              "format": "uri",
+              "description": "A public GitHub repository address: owner and repository name, with no path after them"
             },
             "revision": {
               "type": "string",
