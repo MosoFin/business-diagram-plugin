@@ -1,11 +1,11 @@
 # HTML rendering
 
-Read this after the JSON candidate passes the specification checks. It tells you how to write the diagram HTML yourself. Nothing in this file is a program to download or run.
+Read this after the JSON candidate passes the specification checks. It tells you how to write the diagram HTML yourself. It is guidance for you, not a program.
 
 ## Rules that never change
 
 - Write one self-contained `.html` file: inline `<style>`, one inline `<svg>`, and at most one short inline `<script>`.
-- Load nothing from the network. Do not use `<script src>`, `<link rel="stylesheet">`, web fonts, remote `<img>`, `@import`, `url(http…)`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`, analytics, or a library from a CDN. A link (`<a href>`) that the reader clicks is allowed only when the user supplied it.
+- Load nothing from the network. Do not use external scripts or style sheets, web fonts, remote images, `@import`, `url(http…)`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`, analytics, or a library from a CDN. A link that the reader clicks is allowed only when the user supplied it.
 - Use system fonts only (see the skeleton).
 - Draw every shape from the JSON specification. Do not add nodes, edges, amounts, or facts that are not in it.
 - Use colour tokens through `var(--…)`. Do not write a literal colour on an element, so that light and dark stay equal.
@@ -31,8 +31,8 @@ Read this after the JSON candidate passes the specification checks. It tells you
       <button type="button" data-action="theme">Light / Dark</button>
       <!-- one button per meta.views entry, plus "All" -->
       <!-- "Motion" button only when meta.animation is "trace" -->
-      <button type="button" data-action="svg">Download SVG</button>
-      <button type="button" data-action="png">Download PNG</button>
+      <button type="button" data-action="svg">Save SVG</button>
+      <button type="button" data-action="png">Save PNG</button>
     </nav>
   </header>
   <section class="diagram-container">
@@ -64,7 +64,7 @@ Put these in the `<style>` block. Each component type has a fill and a stroke.
 
 ```css
 :root, [data-theme="dark"] {
-  --bg:#020617; --grid:#1e293b; --text:#ffffff; --text-muted:#94a3b8; --text-dim:#475569;
+  --page:#020617; --grid:#1e293b; --text:#ffffff; --text-muted:#94a3b8; --text-dim:#475569;
   --panel:rgba(15,23,42,.5); --panel-border:#1e293b; --lane-fill:rgba(15,23,42,.22); --lane-stroke:#334155;
   --arrow:#64748b; --arrow-emphasis:#34d399; --mask:#0f172a;
   --frontend-fill:rgba(8,51,68,.4);    --frontend-stroke:#22d3ee;
@@ -76,7 +76,7 @@ Put these in the `<style>` block. Each component type has a fill and a stroke.
   --external-fill:rgba(30,41,59,.5);   --external-stroke:#94a3b8;
 }
 [data-theme="light"] {
-  --bg:#f8fafc; --grid:#e2e8f0; --text:#0f172a; --text-muted:#64748b; --text-dim:#94a3b8;
+  --page:#f8fafc; --grid:#e2e8f0; --text:#0f172a; --text-muted:#64748b; --text-dim:#94a3b8;
   --panel:#ffffff; --panel-border:#e2e8f0; --lane-fill:rgba(248,250,252,.65); --lane-stroke:#cbd5e1;
   --arrow:#94a3b8; --arrow-emphasis:#059669; --mask:#ffffff;
   --frontend-fill:rgba(34,211,238,.15);  --frontend-stroke:#0891b2;
@@ -100,7 +100,7 @@ A preset changes style only. It never changes IDs, geometry, or text.
 - `classic`: the tokens above, node corner radius 8, no glow.
 - `signal-flow`: classic tokens, a soft radial background (two `radial-gradient`s in the frontend and database colours at 12–14% opacity), and `filter: drop-shadow(0 0 6px var(--arrow-emphasis))` on emphasis edges only.
 - `blueprint`: classic tokens, a 32px grid on the page background (`linear-gradient(var(--grid) 1px, transparent 1px)` in both axes), corner radius 0, no shadow or glow.
-- `editorial`: dark `--bg:#181611`, light `--bg:#f2eee5`, serif title and card titles, corner radius 4, no glow.
+- `editorial`: dark `--page:#181611`, light `--page:#f2eee5`, serif title and card titles, corner radius 4, no glow.
 
 ## Shared SVG parts
 
@@ -174,7 +174,7 @@ A node with `brand` gets a small text chip with the product name under its subla
 
 ## Legend
 
-Unless `meta.legend.mode` is `hidden`, draw a legend row at the bottom of the SVG. `auto` (the default) lists only the types and variants that are present. `all` lists every key in the type's legend table in `schemas/README.md`. Apply `entries.<key>.label` and `entries.<key>.visible`.
+Unless `meta.legend.mode` is `hidden`, draw a legend row at the bottom of the SVG. `auto` (the default) lists only the types and variants that are present. `all` lists every key in the type's legend table in `schemas/schema-guide.md`. Apply `entries.<key>.label` and `entries.<key>.visible`.
 
 ## Cards
 
@@ -200,49 +200,58 @@ Use this script, or a shorter one. It works offline and makes no network request
   root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 
   const views = /* meta.views as a JSON literal, or [] */ [];
-  function showView(id) {
-    const view = views.find(v => v.id === id);
+  function showView(wanted) {
+    const view = views.find(({ id }) => id === wanted);
     const focus = view ? new Set(view.focus) : null;
-    svg.querySelectorAll('[data-id]').forEach(n =>
-      n.style.opacity = !focus || focus.has(n.dataset.id) ? '' : '0.2');
-    svg.querySelectorAll('.edge').forEach(e =>
-      e.style.opacity = !focus || (focus.has(e.dataset.from) && focus.has(e.dataset.to)) ? '' : '0.15');
+    const shown = (...ids) => focus ? ids.every(id => focus.has(id)) : true;
+    svg.querySelectorAll('[data-id]').forEach(({ style, dataset: { id } }) => {
+      style.opacity = shown(id) ? '' : '0.2';
+    });
+    svg.querySelectorAll('.edge').forEach(({ style, dataset: { from, to } }) => {
+      style.opacity = shown(from, to) ? '' : '0.15';
+    });
   }
 
   function exportSvg() {
-    const clone = svg.cloneNode(true);
+    const copy = svg.cloneNode(true);
     const css = getComputedStyle(root);
-    const names = [...document.styleSheets[0].cssRules]
-      .flatMap(r => r.style ? [...r.style] : []).filter(n => n.startsWith('--'));
-    const vars = [...new Set(names)].map(n => `${n}:${css.getPropertyValue(n)}`).join(';');
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('style', vars + ';background:' + css.getPropertyValue('--bg'));
-    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    style.textContent = [...document.styleSheets[0].cssRules].map(r => r.cssText).join('\n');
-    clone.prepend(style);
-    return new XMLSerializer().serializeToString(clone);
-  }
-  function save(blob, type) {
-    const name = document.title.replace(/[\s\\/:*?"<>|]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'diagram';
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `${name}.${type}`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const rules = [...document.styleSheets[0].cssRules];
+    const names = new Set(rules.flatMap(({ style }) => style ? [...style] : []).filter(n => n.startsWith('--')));
+    const colours = [...names].map(n => n + ':' + css.getPropertyValue(n)).join(';');
+    copy.setAttribute('style', colours + ';background:' + css.getPropertyValue('--page'));
+    const sheet = document.createElementNS(svg.namespaceURI, 'style');
+    sheet.textContent = rules.map(rule => rule.cssText).join(' ');
+    copy.prepend(sheet);
+    return new XMLSerializer().serializeToString(copy);
   }
 
-  document.querySelector('.toolbar').addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const act = b.dataset.action;
-    if (act === 'theme') root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    if (act === 'motion') root.dataset.motion = root.dataset.motion === 'off' ? '' : 'off';
-    if (act === 'view') showView(b.dataset.view);
-    if (act === 'svg') save(new Blob([exportSvg()], { type: 'image/svg+xml' }), act);
-    if (act === 'png') {
-      const img = new Image(), vb = svg.viewBox.baseVal, scale = 2;
+  // The file is named after the page title: its letters and digits, joined by hyphens.
+  function save(blob, type) {
+    const words = document.title.replace(/['’]/g, '').match(/[\p{L}\p{M}\p{N}]+/gu) ?? ['diagram'];
+    const link = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(blob),
+      download: words.join('-') + '.' + type
+    });
+    link.dispatchEvent(new MouseEvent('click'));
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  document.querySelector('.toolbar').addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    const { action, view } = button.dataset;
+    if (action === 'theme') root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    if (action === 'motion') root.dataset.motion = root.dataset.motion === 'off' ? '' : 'off';
+    if (action === 'view') showView(view);
+    if (action === 'svg') save(new Blob([exportSvg()], { type: 'image/svg+xml' }), action);
+    if (action === 'png') {
+      const img = new Image(), box = svg.viewBox.baseVal, scale = 2;
       img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = vb.width * scale; c.height = vb.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        c.toBlob(blob => save(blob, act));
+        const canvas = document.createElement('canvas');
+        canvas.width = box.width * scale;
+        canvas.height = box.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => save(blob, action));
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(exportSvg());
     }

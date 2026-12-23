@@ -1,6 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/MosoFin/mosofin-diagram/schemas/workflow.schema.json",
   "title": "Mosofin Workflow Diagram",
   "type": "object",
   "additionalProperties": false,

@@ -1,13 +1,11 @@
 ---
 name: business-diagram
-description: Turn how a business actually runs into a validated, explorable diagram — the whole operating stack (supply chain, CRM, commerce, inventory, fulfilment, payments, spend, payroll, bank, books, data), which system owns each part, and where work changes hands. Creates architecture, workflow, sequence, data-flow, lifecycle, and pillar (operating-model-on-a-page) diagrams as standalone HTML with inline SVG, dark/light themes, optional trace motion, and SVG/PNG download; also converts pasted Mermaid. Use when the user asks to map, outline, or understand their business or its software stack; for finance questions (ledger, close, revenue walk, payout rec, AR, cash, QuickBooks, Stripe, Shopify); or for software systems (infrastructure, cloud topology, API call chains, data pipelines, ETL, state machines). Claude writes the HTML itself from this skill; nothing is downloaded, installed, or run.
+description: Turn how a business actually runs into a validated, explorable diagram — the whole operating stack (supply chain, CRM, commerce, inventory, fulfilment, payments, spend, payroll, bank, books, data), which system owns each part, and where work changes hands. Creates architecture, workflow, sequence, data-flow, lifecycle, and pillar (operating-model-on-a-page) diagrams as standalone HTML with inline SVG, dark/light themes, optional trace motion, and buttons to save as SVG or PNG; also converts pasted Mermaid. Use when the user asks to map, outline, or understand their business or its software stack; for finance questions (ledger, close, revenue walk, payout rec, AR, cash, QuickBooks, Stripe, Shopify); or for software systems (infrastructure, cloud topology, API call chains, data pipelines, ETL, state machines). Claude writes the HTML itself from this skill's instructions.
 license: MIT
 metadata:
   version: "1.2"
   author: MosoFin
-  homepage: https://diagram.mosofin.com
-  upstream: https://github.com/MosoFin/mosofin-diagram
-  based_on: Cocoon-AI/architecture-diagram-generator (MIT, v1.0)
+  based_on: Cocoon AI architecture-diagram-generator (MIT, v1.0)
 ---
 
 # Mosofin
@@ -18,8 +16,8 @@ This skill holds the authoring instructions, schemas, references, and examples. 
 
 Hard rules for this skill:
 
-- Do not download, clone, install, or run any package or program to make a diagram. Do not run `npx`, `npm`, `pip`, `git clone`, `curl`, or a similar command for this skill.
-- The HTML must be self-contained. It must not load anything from the network: no `<script src>`, no `<link>` to fonts or CSS, no remote `<img>`, no `fetch`, no web fonts, no analytics. Use system fonts and inline SVG only.
+- Make the diagram only by writing it yourself. Do not bring in software, packages, or code from anywhere else, and do not use a program to produce it.
+- The HTML must be self-contained. It must not load anything from the network: no external scripts, style sheets, fonts, or images, no network calls, and no analytics. Use system fonts and inline SVG only.
 - Do not send the specification, the diagram, or the user's data to any service.
 
 ## Fast authoring path
@@ -31,7 +29,7 @@ Use this bounded path for ordinary generation. Do not read the optional Viewer R
 2. Read one matching schema in `schemas/`, `schemas/common.schema.json`, and one **comprehensive** JSON example in `examples/` for that type — prefer the richest upstream-style specs such as `business-operating-map.architecture.json`, `production-deployment.architecture.json`, `agent-tool-call.workflow.json`, `product-analytics.dataflow.json`, `cache-miss-request.sequence.json`, `agent-run.lifecycle.json`, `northline-operating-pillars.pillars.json`, `maka-architecture.architecture.json`, or `rag-pipeline.architecture.json`. Do **not** imitate a tiny 3–4 node toy. Read only those files. Fresh authorship means new stable IDs, domain wording, and layout; use the example for field shape and density, not facts. Example `meta.output` paths are file names only: write the HTML where the user asks, or in the current working directory, and never into this skill directory. When a node names a real product, read `references/brand-marks.md`.
 3. Artifact first: the next tool action must write the candidate. Do not plan exact coordinates in prose. Start with one clear main path, short side branches, sparse labels, and at most 12 primary nodes. Set `meta.quality_profile` to `"showcase"` unless the user explicitly requests a dense `standard` map. Start with plain orthogonal routes and centred labels. Do not add `via`, `channelX`, `channelY`, or `labelAt` before a check calls for one; apply at most one geometry control per repair.
 4. Check the candidate after every edit and immediately before you write HTML. Use the checklist in `references/delivery-contract.md`: schema shape, unique IDs, every reference resolves, at most 12 primary nodes, and the finance or business contract when it applies. Report each failed check and fix only that subject. A candidate that passes is frozen: do not edit it afterward without checking again.
-5. Write the HTML by following `references/html-rendering.md`, then run the geometry and visual checks in `references/delivery-contract.md`. If a check fails, change only the subject of that failure and check again. If two consecutive rounds do not reduce the number of failed checks, stop and report the open failures truthfully. Never describe a failed check as a pass.
+5. Write the HTML by following `references/html-rendering.md`, then do the geometry and visual checks in `references/delivery-contract.md`. If a check fails, change only the subject of that failure and check again. If two consecutive rounds do not reduce the number of failed checks, stop and report the open failures truthfully. Never describe a failed check as a pass.
 
 Pillars note: no relationships, 3–6 pillars, one system of record per pillar. The roof is the business in one sentence, items are facts a system owns (never tasks or amounts), the tag is the one-phrase truth claim, and the foundation names the entity and truth rules.
 
@@ -84,13 +82,13 @@ Read `references/authoring-contract.md` only when you need field enums, spacing 
 
 Write one `.html` file. Follow `references/html-rendering.md` for the page skeleton, the colour tokens for each preset and theme, the shape of each diagram type, routing, labels, cards, and the small inline script. Then follow `references/delivery-contract.md` for the checks and the handoff receipt.
 
-To see the result, use a browser or screenshot tool only if the environment already has one. Do not install a browser or a package to do this. If you cannot see the page, report `visual_review: skipped`.
+To see the result, use a browser or screenshot tool only if the environment already has one; never add one for this. If you cannot see the page, report `visual_review: skipped`.
 
 Open the file for the user only when they ask, with the operating system's own opener.
 
 ## Optional viewer capabilities
 
-The HTML you write includes a light/dark switch, guided views from `meta.views`, and SVG and PNG downloads. Set `meta.animation` to `"trace"` when the matched scenario row says trace; otherwise omit it. `meta.views` is optional and should contain at most five curated chapters.
+The HTML you write includes a light/dark switch, guided views from `meta.views`, and buttons that save the diagram as SVG or PNG. Set `meta.animation` to `"trace"` when the matched scenario row says trace; otherwise omit it. `meta.views` is optional and should contain at most five curated chapters.
 
 Read `references/viewer-runtime.md` only when the user asks about motion, guided views, export, or another reader feature.
 

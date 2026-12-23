@@ -2,7 +2,8 @@
 
 Each diagram starts as a JSON intermediate representation (IR) that follows
 one of the schemas in this folder. Claude checks the IR against its schema
-before any layout work (see `references/delivery-contract.md`).
+before any layout work (see `references/delivery-contract.md`). The files use
+JSON Schema draft 2020-12.
 
 ## Files
 

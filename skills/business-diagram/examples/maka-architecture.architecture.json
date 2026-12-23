@@ -62,7 +62,7 @@
       "sublabel": "AI SDK / Ollama",
       "pos": [970, 140],
       "size": [140, 60],
-      "tag": "API keys local"
+      "tag": "Keys stay local"
     },
     {
       "id": "bots",
@@ -101,7 +101,7 @@
       "id": "tools",
       "type": "frontend",
       "label": "Local Tools",
-      "sublabel": "Read · Write · Bash",
+      "sublabel": "Read · Write · Run",
       "pos": [970, 440],
       "size": [140, 60]
     }
@@ -218,9 +218,9 @@
       "dot": "rose",
       "title": "Local & privacy",
       "items": [
-        "Sessions and credentials live under Electron userData",
-        "Write/Bash and risky ops go through the permission engine",
-        "Renderer never sees plaintext secrets — only masked status"
+        "Sessions and sign-in data live under Electron userData",
+        "Writes, runs, and risky ops go through the permission engine",
+        "Renderer never sees plaintext keys — only masked status"
       ]
     }
   ]

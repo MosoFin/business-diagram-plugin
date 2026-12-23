@@ -11,7 +11,7 @@ from `references/html-rendering.md` has these features, and nothing else:
 - **Motion.** With `meta.animation: "trace"`, a finite dash runs along the main
   path. A Motion button turns it off. Reduced-motion settings and print show
   the still frame, which is always complete.
-- **Download SVG / PNG.** Both are made in the browser from the page itself,
+- **Save SVG / PNG.** Both are made in the browser from the page itself,
   with the current theme, and named after the page title. Nothing is uploaded.
 
 Do not add a hosted service, a storage surface, a remote library, telemetry, or
