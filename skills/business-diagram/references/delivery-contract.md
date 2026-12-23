@@ -33,10 +33,11 @@ Search the HTML text and confirm:
 - No `src=` or `href=` points to `http:` or `https:` (a link the user supplied in a card is the only exception), no `@import`, no `url(http`, no `fetch(`, no `XMLHttpRequest`, no `WebSocket`, no `sendBeacon`.
 - No literal colour on an SVG element; colours come from `var(--…)`.
 - `<title>` and the SVG `<title>`/`<desc>` are present.
+- Every label in the JSON is written in the diagram: nodes, relationships, boundaries, lanes, stages, phases, segments, and the pillars' roof and foundation.
 
 ## 4. Visual review
 
-If the environment already has a browser or screenshot tool, open the file and check both themes, the default view, line crossings, label masks, node and card fit, and that the page fits at 1440×900, 1600×1000, and 1920×1080 without scrolling (`scrollWidth <= innerWidth`, `scrollHeight <= innerHeight`). Never add a browser or other software for this.
+If the environment already has a browser or screenshot tool, open the file and check both themes, the default view, line crossings, label masks, node and card fit, and that the page fits at 1440×900, 1600×1000, and 1920×1080 without scrolling (`scrollWidth <= innerWidth`, `scrollHeight <= innerHeight`). If the tool can click, use each toolbar button once and check that both saved files open. Never add a browser or other software for this.
 
 Report exactly one status:
 

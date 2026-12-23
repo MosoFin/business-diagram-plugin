@@ -1,6 +1,6 @@
 {
   "name": "business-diagram",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Teaches Claude to write a validated, self-contained HTML diagram of a business or software system: architecture, workflow, sequence, data flow, lifecycle, or operating pillars. Instructions and data only, with no programs and no network access.",
   "author": {
     "name": "MosoFin",
